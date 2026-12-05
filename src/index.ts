@@ -221,6 +221,9 @@ function getBboxZoom(bbox: BBox): number {
 export function bboxToTile(bboxCoords: BBox): Tile {
   const min = pointToTile(bboxCoords[0], bboxCoords[1], 32);
   const max = pointToTile(bboxCoords[2], bboxCoords[3], 32);
+  // pointToTile wraps longitude 180 to tile x 0. As the east edge of a bbox,
+  // 180 is the right edge of the last tile column, so keep it there.
+  if (bboxCoords[2] === 180) max[0] = Math.pow(2, 32) - 1;
   const bbox: BBox = [min[0], min[1], max[0], max[1]];
 
   const z = getBboxZoom(bbox);

@@ -135,6 +135,15 @@ test('bboxToTile -- crossing 0 lat/lng', () => {
   expect(tile).toStrictEqual([0, 0, 0]);
 });
 
+test('bboxToTile -- east edge at 180', () => {
+  // https://github.com/mapbox/tilebelt/issues/57
+  expect(tilebelt.bboxToTile([170, -20, 180, -10])).toStrictEqual([15, 8, 4]);
+  expect(tilebelt.bboxToTile([170, -20, 179.999999, -10])).toStrictEqual([
+    15, 8, 4,
+  ]);
+  expect(tilebelt.bboxToTile([-180, -20, 180, -10])).toStrictEqual([0, 0, 0]);
+});
+
 test('tileToBBOX -- verify bbox order', () => {
   const bbox1 = tilebelt.tileToBBOX([13, 11, 5]);
   expect(bbox1[0]).toBeLessThan(bbox1[2]);
