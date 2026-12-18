@@ -184,3 +184,11 @@ test('pointToTile -- cross meridian', () => {
     0, 0, 0,
   ]);
 });
+
+test('pointToTile keeps both Mercator limits inside the tile grid', () => {
+  const [, south, , north] = tilebelt.tileToBBOX([0, 0, 0]);
+  expect(tilebelt.pointToTile(0, north, 5)).toStrictEqual([16, 0, 5]);
+  expect(tilebelt.pointToTile(0, south, 5)).toStrictEqual([16, 31, 5]);
+  expect(tilebelt.pointToTile(0, 90, 0)).toStrictEqual([0, 0, 0]);
+  expect(tilebelt.pointToTile(0, -90, 0)).toStrictEqual([0, 0, 0]);
+});
