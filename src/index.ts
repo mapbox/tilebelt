@@ -59,7 +59,8 @@ export function tileToGeoJSON(tile: Tile): Geometry {
 export function pointToTile(lon: number, lat: number, z: number): Tile {
   const tile = pointToTileFraction(lon, lat, z);
   tile[0] = Math.floor(tile[0]);
-  tile[1] = Math.floor(tile[1]);
+  // Latitudes at the Mercator limits can round outside the first or last row.
+  tile[1] = Math.max(0, Math.min(Math.pow(2, z) - 1, Math.floor(tile[1])));
   return tile;
 }
 
