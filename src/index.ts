@@ -163,12 +163,13 @@ export function tilesEqual(tile1: Tile, tile2: Tile): boolean {
  */
 export function tileToQuadkey(tile: Tile): string {
   let index = '';
+  // A bitwise mask wraps after 32 digits.
+  let scale = 2 ** tile[2];
   for (let z = tile[2]; z > 0; z--) {
-    let b = 0;
-    const mask = 1 << (z - 1);
-    if ((tile[0] & mask) !== 0) b++;
-    if ((tile[1] & mask) !== 0) b += 2;
-    index += b.toString();
+    scale /= 2;
+    const x = Math.floor(tile[0] / scale) % 2;
+    const y = Math.floor(tile[1] / scale) % 2;
+    index += (x + 2 * y).toString();
   }
   return index;
 }
@@ -184,15 +185,10 @@ export function quadkeyToTile(quadkey: string): Tile {
   let y = 0;
   const z = quadkey.length;
 
-  for (let i = z; i > 0; i--) {
-    const mask = 1 << (i - 1);
-    const q = +quadkey[z - i];
-    if (q === 1) x |= mask;
-    if (q === 2) y |= mask;
-    if (q === 3) {
-      x |= mask;
-      y |= mask;
-    }
+  for (let i = 0; i < z; i++) {
+    const q = +quadkey[i];
+    x = 2 * x + (q === 1 || q === 3 ? 1 : 0);
+    y = 2 * y + (q === 2 || q === 3 ? 1 : 0);
   }
   return [x, y, z];
 }
