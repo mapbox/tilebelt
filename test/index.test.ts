@@ -184,3 +184,21 @@ test('pointToTile -- cross meridian', () => {
     0, 0, 0,
   ]);
 });
+
+test('quadkeys preserve both coordinates across the 32-bit boundary', () => {
+  const center = tilebelt.pointToTile(0, 0, 32);
+  expect(tilebelt.quadkeyToTile('3' + '0'.repeat(31))).toEqual(center);
+
+  for (const zoom of [31, 32, 33]) {
+    const last = 2 ** zoom - 1;
+    for (const tile of [
+      [last, 0, zoom],
+      [0, last, zoom],
+      [1, 2, zoom],
+    ] as tilebelt.Tile[]) {
+      expect(tilebelt.quadkeyToTile(tilebelt.tileToQuadkey(tile))).toEqual(
+        tile,
+      );
+    }
+  }
+});
